@@ -16,18 +16,30 @@ A extensão não faz commit, deploy nem altera o banco.
 
 ## Instalação
 
-A extensão não está no Marketplace. Para instalar a partir do código, você precisa do Git, do Node.js 22 ou mais recente e do VSCode 1.104 ou mais recente. Se você também usa a extensão do Claude Code, use o VSCode 1.106 ou mais recente: nas versões anteriores, ela pode impedir que o ícone do Full View apareça.
+Você precisa do VSCode 1.104 ou mais recente. Se você também usa a extensão do Claude Code, use o VSCode 1.106 ou mais recente: nas versões anteriores, ela pode impedir que o ícone do Full View apareça.
+
+A extensão não está no Marketplace. Instale pelo arquivo da release:
+
+1. Baixe o `full-view-0.6.0.vsix` na [página de releases](https://github.com/gabrpereira/full-view/releases/latest).
+2. No VSCode, abra a aba **Extensões**, clique em **...** no topo e escolha **Instalar do VSIX...** (Install from VSIX...).
+3. Selecione o arquivo baixado e recarregue a janela.
+
+Pelo terminal, na pasta do arquivo: `code --install-extension full-view-0.6.0.vsix`.
+
+### Alternativa: compilar o código
+
+Você precisa também do Git e do Node.js 22 ou mais recente.
 
 ```bash
 git clone https://github.com/gabrpereira/full-view.git
 cd full-view
 npm install
 npm run build
-npx @vscode/vsce package --no-dependencies --skip-license
+npx @vscode/vsce package --no-dependencies
 code --install-extension full-view-0.6.0.vsix
 ```
 
-Depois, feche e abra o VSCode.
+Depois, recarregue a janela do VSCode.
 
 ## Como usar
 
@@ -83,3 +95,7 @@ npm run lint
 ```
 
 As regras do projeto estão em [CLAUDE.md](CLAUDE.md).
+
+## Licença
+
+[MIT](LICENSE), de Gabriel Pereira.

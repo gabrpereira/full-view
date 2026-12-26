@@ -3,4 +3,5 @@
 !dist/*.js
 !dist/*.css
 !README.md
+!LICENSE
 !media/icon.svg

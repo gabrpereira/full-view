@@ -5,6 +5,7 @@
   "version": "0.6.0",
   "publisher": "gabrpereira",
   "private": true,
+  "license": "MIT",
   "repository": {
     "type": "git",
     "url": "https://github.com/gabrpereira/full-view.git"
