@@ -20,11 +20,11 @@ Você precisa do VSCode 1.104 ou mais recente. Se você também usa a extensão 
 
 A extensão não está no Marketplace. Instale pelo arquivo da release:
 
-1. Baixe o `full-view-0.6.0.vsix` na [página de releases](https://github.com/gabrpereira/full-view/releases/latest).
+1. Baixe o `full-view-0.6.1.vsix` na [página de releases](https://github.com/gabrpereira/full-view/releases/latest).
 2. No VSCode, abra a aba **Extensões**, clique em **...** no topo e escolha **Instalar do VSIX...** (Install from VSIX...).
 3. Selecione o arquivo baixado e recarregue a janela.
 
-Pelo terminal, na pasta do arquivo: `code --install-extension full-view-0.6.0.vsix`.
+Pelo terminal, na pasta do arquivo: `code --install-extension full-view-0.6.1.vsix`.
 
 ### Alternativa: compilar o código
 
@@ -36,7 +36,7 @@ cd full-view
 npm install
 npm run build
 npx @vscode/vsce package --no-dependencies
-code --install-extension full-view-0.6.0.vsix
+code --install-extension full-view-0.6.1.vsix
 ```
 
 Depois, recarregue a janela do VSCode.

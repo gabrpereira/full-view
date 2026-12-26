@@ -2,7 +2,7 @@
   "name": "full-view",
   "displayName": "Full View",
   "description": "Em que fase está cada alteração do projeto: código, deploy e banco em uma só tela.",
-  "version": "0.6.0",
+  "version": "0.6.1",
   "publisher": "gabrpereira",
   "private": true,
   "license": "MIT",
