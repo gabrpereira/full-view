@@ -4,6 +4,8 @@ import { LogoIcon, Marca } from './icons';
 import { Log } from './Log';
 
 const NO_AR = 5;
+/** Arquivos com resumo no cartão; o detalhe mostra todos. */
+const RESUMOS = 3;
 
 /** Nome válido em CSS e único, para o cartão deslizar de uma coluna para a outra. */
 const transitionName = (id: string) => `c-${id.replace(/[^a-zA-Z0-9-]/g, (char) => `_${char.charCodeAt(0)}_`)}`;
@@ -32,6 +34,17 @@ function Card({ item, local, open }: { item: Item; local?: string; open(): void 
         </span>
       ) : (
         <span className="leve">{item.titulo === 'Compartilhado' ? 'Usado por várias páginas' : 'Sem branch provável'}</span>
+      )}
+      {item.alteracoes?.some(({ resumo }) => resumo) && (
+        <ul className="resumos">
+          {item.alteracoes.slice(0, RESUMOS).map(({ uri, path, staged, resumo }) => (
+            <li key={`${uri}${staged}`}>
+              <code>{path.split('/').pop()}</code>
+              {resumo && <span className="leve">{resumo}</span>}
+            </li>
+          ))}
+          {item.alteracoes.length > RESUMOS && <li className="leve">e mais {item.alteracoes.length - RESUMOS}</li>}
+        </ul>
       )}
       <ul className="sinais">
         {sinais(item).map(([logo, cor, texto]) => (
@@ -149,12 +162,13 @@ function Files({ item, view, send }: { item: Item; view: View; send: Send }) {
   if (item.alteracoes) {
     return (
       <ul className="arquivos">
-        {item.alteracoes.map(({ uri, path, label, staged }) => (
+        {item.alteracoes.map(({ uri, path, label, staged, resumo }) => (
           <li key={`${uri}${staged}`}>
             <button type="button" className="link" onClick={() => send({ type: 'openChange', uri, staged })}>
               <code>{path}</code>
             </button>
             <span className="leve">{staged ? `${label}, staged` : label}</span>
+            {resumo && <span className="leve resumo-arquivo">{resumo}</span>}
           </li>
         ))}
       </ul>

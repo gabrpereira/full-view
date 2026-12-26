@@ -81,9 +81,10 @@ test('o detalhe mostra o ciclo, o log e os arquivos, com o diff só no que não 
   const html = render({ code, deploy }, { detail: 'branch:b0', log });
   for (const text of ['<dialog', 'Ciclo completo', 'O build falhou', '<mark>Error: x</mark>', 'src/a.ts']) assert.ok(html.includes(text), text);
 
-  const changes = [{ uri: 'file:///a', path: 'package.json', label: 'Modificado', staged: true }];
+  const changes = [{ uri: 'file:///a', path: 'package.json', label: 'Modificado', staged: true, resumo: '+2 linhas · react' }];
   const solta = render({ code: { ...code, changes }, deploy }, { detail: 'solta:comum' });
   assert.match(solta, /<button[^>]*class="link"[^>]*><code>package.json<\/code><\/button><span class="leve">Modificado, staged/);
+  assert.equal(solta.split('+2 linhas · react').length, 3, 'o resumo aparece no cartão e no detalhe');
 });
 
 test('a CSP bloqueia tudo por padrão e só libera script com nonce', () => {

@@ -127,4 +127,8 @@ select { max-width: 100%; padding: 5px 8px; font: inherit; color: var(--vscode-d
 td { max-width: 320px; overflow: hidden; text-overflow: ellipsis; }
 .paginas { display: flex; align-items: center; gap: 10px; margin-top: 8px; }
 .todas { margin-top: 12px; }
-.arquivos li { display: flex; justify-content: space-between; gap: 12px; }
+.arquivos li { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 0 12px; }
+.resumo-arquivo { flex-basis: 100%; overflow-wrap: anywhere; }
+.resumos { list-style: none; margin: 8px 0 0; padding: 0; }
+.resumos li { margin-top: 4px; overflow-wrap: anywhere; }
+.resumos li span { display: block; }

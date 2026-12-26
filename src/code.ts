@@ -2,6 +2,12 @@ import * as vscode from 'vscode';
 import { type API, type Change, type GitExtension, type Repository, Status } from './git-api';
 import { createBranchReader, newMigration, relativePath } from './branches';
 import type { CodeState, GitFile } from './messages';
+import { summarize } from './summary';
+
+/** Cada resumo pode abrir um processo do Git: poucos por vez. */
+const BATCH = 8;
+// shortcut: resume só as primeiras alterações, rever se for comum ter mais que isso sem commit.
+const MAX_SUMMARIES = 48;
 
 const LABELS: Partial<Record<Status, string>> = {
   [Status.INDEX_MODIFIED]: 'Modificado',
@@ -120,6 +126,19 @@ export function connectGit(subscriptions: vscode.Disposable[], onChange: () => v
         staged,
         migration: newMigration(folder, change),
       });
+      const files = [
+        ...state.indexChanges.map((change) => ({ change, staged: true })),
+        ...unstagedChanges(repository).map((change) => ({ change, staged: false })),
+      ];
+      const changes = files.map(({ change, staged }) => toFile(staged)(change));
+      for (let i = 0; i < Math.min(files.length, MAX_SUMMARIES); i += BATCH) {
+        await Promise.all(
+          files.slice(i, i + BATCH).map(async ({ change, staged }, k) => {
+            // Em conflito, o diff tem três lados e a contagem não diria nada.
+            if (LABELS[change.status]) changes[i + k].resumo = await summarize(repository, change, staged);
+          }),
+        );
+      }
       return {
         status: 'ready',
         root,
@@ -130,7 +149,7 @@ export function connectGit(subscriptions: vscode.Disposable[], onChange: () => v
         branch: state.HEAD?.name,
         head: state.HEAD?.commit?.slice(0, 7),
         linked,
-        changes: [...state.indexChanges.map(toFile(true)), ...unstagedChanges(repository).map(toFile(false))],
+        changes,
         all,
         ...(await readBranches(repository, folder, all, linked ? productionSha : undefined)),
       };

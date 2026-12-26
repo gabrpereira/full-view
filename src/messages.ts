@@ -3,7 +3,7 @@ export type BlockState =
   | { status: 'empty' | 'error' | 'unconfigured' | 'unavailable'; message: string; reconfigure?: boolean; retryAt?: number };
 
 /** migration existe só quando o arquivo é uma migration nova. */
-export type GitFile = { uri: string; path: string; label: string; staged: boolean; migration?: MigrationFile };
+export type GitFile = { uri: string; path: string; label: string; staged: boolean; migration?: MigrationFile; resumo?: string };
 export type MigrationFile = { version: string; name: string; file: string };
 
 export type Branch = {
