@@ -146,3 +146,16 @@ test('previews: o último por branch, erros primeiro, sem as que já entraram na
   assert.deepEqual(previews(deploys, git).map(({ id }) => id), ['b', 'a1']);
   assert.deepEqual(previews(deploys).map(({ id }) => id), ['b', 'a1', 'c'], 'sem o Git, mostra todos');
 });
+
+test('sem Vercel, a main é o fim do caminho, e nada espera por preview ou produção', () => {
+  const vercel = { deploy: { status: 'unconfigured' as const, message: '', semVercel: true } };
+  const um = (extra: Partial<Branch>, repo: Partial<Ready> = {}, others: Partial<Blocks> = vercel) =>
+    montarItens(blocks([], { branches: [branch('a', { date: Date.now(), ...extra })], ...repo }, others))[0];
+  const ver = (i: Item) => [fase(i), falta(i)[1], sinais(i).map(([, , texto]) => texto)];
+  assert.deepEqual(ver(um({ merged: true })), [3, 'Na main agora', ['Na main']]);
+  assert.deepEqual(ver(um({})), [2, 'Falta: merge na main', ['Enviada']]);
+  assert.deepEqual(ver(um({ toPush: 1 })), [1, 'Falta: push', ['1 commit a enviar']]);
+  // Sem o token, ou em outro repositório, continua não conferido.
+  assert.equal(fase(um({ merged: true }, {}, { deploy: { status: 'unconfigured', message: '' } })), 1);
+  assert.equal(fase(um({ merged: true }, { linked: false })), 1);
+});

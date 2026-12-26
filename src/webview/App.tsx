@@ -46,7 +46,7 @@ type Line = [titulo: string, cor: Cor, detalhe: string];
 
 function fromState(servico: string, state: BlockState): Line {
   if (state.status === 'loading') return [servico, 'leve', 'Carregando…'];
-  return [servico, state.status === 'error' ? 'erro' : 'aviso', state.message];
+  return [servico, state.status === 'error' ? 'erro' : state.semVercel ? 'leve' : 'aviso', state.message];
 }
 
 function summary({ blocks }: Props['view'], items: ReturnType<typeof montarItens>): [Tab, Logo, Line][] {

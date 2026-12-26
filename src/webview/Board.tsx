@@ -1,4 +1,4 @@
-import { type Cor, contar, falta, fase, FASES, type Item, pendentes, sinais, temBanco, tipo } from '../board';
+import { type Cor, contar, falta, fase, FASES, type Item, pendentes, semVercel, sinais, temBanco, tipo } from '../board';
 import { Message, type Props, type Send, type View } from './common';
 import { LogoIcon, Marca } from './icons';
 import { Log } from './Log';
@@ -138,7 +138,7 @@ function passos(i: Item): [Cor, string, string][] {
     [feito(!i.solta), 'Commit', !i.solta ? `Na branch ${i.branch}` : i.provavel ? `Branch provável: ${i.provavel}` : 'Branch a definir'],
     [feito(enviado), 'Push', enviado ? 'Enviado para o GitHub' : 'Ainda não enviado'],
     // Depois do merge, o que vale é a produção.
-    ...(i.mesclada
+    ...(i.mesclada || semVercel(i)
       ? []
       : [
           [preview === 'erro' ? 'erro' : feito(preview === 'pronto'), 'Preview', PREVIEW[preview] ?? (enviado ? 'Nenhum preview recente desta branch' : 'Começa depois do push')] as [Cor, string, string],
@@ -153,7 +153,9 @@ function passos(i: Item): [Cor, string, string][] {
         ]
       : []),
     [feito(i.mesclada), `Merge na ${i.principal ?? 'main'}`, i.mesclada ? 'Feito' : 'Ainda não'],
-    [i.producao === 'erro' ? 'erro' : feito(i.producao === 'pronto'), 'Produção', PRODUCAO[i.producao ?? ''] ?? 'Ainda não'],
+    ...(semVercel(i)
+      ? []
+      : [[i.producao === 'erro' ? 'erro' : feito(i.producao === 'pronto'), 'Produção', PRODUCAO[i.producao ?? ''] ?? 'Ainda não'] as [Cor, string, string]]),
   ];
 }
 

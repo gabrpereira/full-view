@@ -4,8 +4,8 @@ import type { Blocks, Branch, CodeState, Deploy, GitFile, MigrationFile } from '
 export type Cor = 'ok' | 'aviso' | 'erro' | 'leve';
 export type Logo = 'github' | 'vercel' | 'supabase';
 
-/** null: não há nenhum. desconhecido: a consulta falhou ou não está configurada. */
-type Consulta = 'pronto' | 'erro' | 'build' | 'carregando' | 'desconhecido' | null;
+/** null: não há nenhum. desconhecido: a consulta falhou ou não está configurada. sem-vercel: não há o que esperar da Vercel. */
+type Consulta = 'pronto' | 'sem-vercel' | 'erro' | 'build' | 'carregando' | 'desconhecido' | null;
 
 export type MigrationDoItem = MigrationFile & { aplicada: boolean | 'carregando' | 'desconhecida' };
 
@@ -45,15 +45,17 @@ export const pendentes = ({ migrations }: Item) => migrations.filter(({ aplicada
 export const temBanco = ({ migrations }: Item) => migrations.length > 0;
 const bancoConferido = ({ migrations }: Item) => migrations.every(({ aplicada }) => aplicada === true);
 
+export const semVercel = (i: Item) => (i.mesclada ? i.producao : i.preview) === 'sem-vercel';
+
 export function fase(i: Item): 0 | 1 | 2 | 3 {
   if (i.solta) return 0;
   if (!bancoConferido(i) || i.enviar) return 1;
   if (i.mesclada) {
-    if (i.producao === 'pronto') return 3;
+    if (i.producao === 'pronto' || i.producao === 'sem-vercel') return 3;
     // Já passou pelo preview: só falta a publicação terminar.
     return i.producao === 'build' || i.producao === null ? 2 : 1;
   }
-  return i.preview === 'pronto' ? 2 : 1;
+  return i.preview === 'pronto' || i.preview === 'sem-vercel' ? 2 : 1;
 }
 
 export function tipo(i: Item) {
@@ -83,11 +85,13 @@ export function falta(i: Item, local?: string): [Cor, string] {
   if (consulta === 'carregando') return ['leve', 'Aguarde: conferindo a Vercel'];
   if (i.mesclada) {
     if (i.producao === 'pronto') return ['ok', `No ar ${i.quando}`];
+    if (i.producao === 'sem-vercel') return ['ok', `Na ${i.principal} ${i.quando}`];
     if (i.producao === 'build') return ['leve', 'Aguarde: publicando'];
     return i.producao === null ? ['aviso', 'Falta: publicar em produção'] : ['aviso', 'Produção não conferida'];
   }
   switch (i.preview) {
     case 'pronto':
+    case 'sem-vercel':
       return ['leve', `Falta: merge na ${i.principal}`];
     case 'antigo':
       return ['leve', 'Aguarde: preview do último commit'];
@@ -136,8 +140,10 @@ export function sinais(i: Item): [Logo, Cor, string][] {
       ? ['github', 'aviso', contar(i.enviar, 'commit a enviar', 'commits a enviar')]
       : ['github', 'ok', i.mesclada ? `Na ${i.principal}` : 'Enviada'],
   ];
-  if (i.mesclada) lista.push(['vercel', ...(PRODUCAO[i.producao ?? ''] ?? (['aviso', 'Fora da produção'] as const))]);
-  else lista.push(['vercel', ...(PREVIEW[i.preview ?? ''] ?? (['leve', i.enviar ? 'Aguardando push' : 'Sem preview recente'] as const))]);
+  if (!semVercel(i)) {
+    if (i.mesclada) lista.push(['vercel', ...(PRODUCAO[i.producao ?? ''] ?? (['aviso', 'Fora da produção'] as const))]);
+    else lista.push(['vercel', ...(PREVIEW[i.preview ?? ''] ?? (['leve', i.enviar ? 'Aguardando push' : 'Sem preview recente'] as const))]);
+  }
   if (temBanco(i)) lista.push(sinalBanco(i));
   return lista;
 }
@@ -188,6 +194,7 @@ function consultar(branch: Branch, code: Ready, deploy: Blocks['deploy'] | undef
   const campo = branch.merged ? 'producao' : 'preview';
   if (!code.linked) return { [campo]: 'desconhecido' };
   if (!deploy || deploy.status === 'loading') return { [campo]: 'carregando' };
+  if ('semVercel' in deploy && deploy.semVercel) return { [campo]: 'sem-vercel' };
   if (deploy.status !== 'ready' && deploy.status !== 'empty') return { [campo]: 'desconhecido' };
   const deploys = deploy.status === 'ready' ? deploy.deploys : [];
 

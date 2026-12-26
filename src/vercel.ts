@@ -15,7 +15,8 @@ async function readLink(folder: string): Promise<Link> {
   } catch {
     throw new Failure({
       status: 'unconfigured',
-      message: 'Esta pasta não está ligada a um projeto da Vercel. Execute "vercel link" no terminal.',
+      message: 'Esta pasta não está ligada à Vercel. Se o projeto usa a Vercel, execute "vercel link" no terminal.',
+      semVercel: true,
     });
   }
   try {

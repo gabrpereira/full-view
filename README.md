@@ -65,6 +65,7 @@ O que cada projeto precisa:
 - **Banco:** só um arquivo novo em `supabase/migrations` conta. A migration está aplicada quando a versão dela aparece no histórico do banco.
 - **Resumo do que está sem commit:** linhas a mais e a menos e os nomes do que mudou (funções, títulos, chaves, tabelas), tirados do diff no seu computador. O conteúdo das linhas não aparece, e clicar no arquivo, no detalhe, abre o diff.
 - **Provável:** a branch sugerida para o que não tem commit vem da pasta e dos arquivos que cada branch já alterou. Quando há mais de uma candidata, nenhuma é sugerida.
+- **Projeto sem Vercel:** se a pasta não está ligada à Vercel, o preview e a produção não contam. A branch vai para "Pronta" depois do push e para "No ar" quando entra na `main`, com o texto "Na main".
 - **Não conferido:** quando a Vercel ou o Supabase não responde, o cartão diz isso e fica em "Na branch".
 
 O quadro mostra as branches com atividade nos últimos 30 dias e as 5 últimas em "No ar". **Ver todas as branches** mostra o restante.

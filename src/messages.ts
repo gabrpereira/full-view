@@ -1,6 +1,6 @@
 export type BlockState =
   | { status: 'loading' }
-  | { status: 'empty' | 'error' | 'unconfigured' | 'unavailable'; message: string; reconfigure?: boolean; retryAt?: number };
+  | { status: 'empty' | 'error' | 'unconfigured' | 'unavailable'; message: string; reconfigure?: boolean; retryAt?: number; /** A pasta não está ligada à Vercel. */ semVercel?: boolean };
 
 /** migration existe só quando o arquivo é uma migration nova. */
 export type GitFile = { uri: string; path: string; label: string; staged: boolean; migration?: MigrationFile; resumo?: string };
