@@ -1,0 +1,114 @@
+{
+  "name": "full-view",
+  "displayName": "Full View",
+  "description": "Em que fase está cada alteração do projeto: código, deploy e banco em uma só tela.",
+  "version": "0.6.0",
+  "publisher": "gabrpereira",
+  "private": true,
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/gabrpereira/full-view.git"
+  },
+  "engines": {
+    "vscode": "^1.104.0"
+  },
+  "categories": [
+    "Other"
+  ],
+  "main": "./dist/extension.js",
+  "capabilities": {
+    "untrustedWorkspaces": {
+      "supported": false,
+      "description": "O Full View usa tokens de acesso e só funciona em workspaces confiáveis."
+    }
+  },
+  "contributes": {
+    "commands": [
+      {
+        "command": "fullView.open",
+        "category": "Full View",
+        "title": "Abrir em tela inteira",
+        "icon": "$(screen-full)"
+      },
+      {
+        "command": "fullView.configure",
+        "category": "Full View",
+        "title": "Configurar",
+        "icon": "$(gear)"
+      },
+      {
+        "command": "fullView.testConnections",
+        "category": "Full View",
+        "title": "Testar conexões"
+      },
+      {
+        "command": "fullView.removeTokens",
+        "category": "Full View",
+        "title": "Remover tokens"
+      }
+    ],
+    "configuration": {
+      "title": "Full View",
+      "properties": {
+        "fullView.supabaseProjectRef": {
+          "type": "string",
+          "default": "",
+          "description": "Ref do projeto Supabase (20 letras minúsculas). Sem valor, usa o do Supabase CLI, se a pasta estiver ligada. Não coloque tokens aqui."
+        }
+      }
+    },
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "fullView",
+          "title": "Full View",
+          "icon": "media/icon.svg"
+        }
+      ]
+    },
+    "views": {
+      "fullView": [
+        {
+          "type": "webview",
+          "id": "fullView.sidebar",
+          "name": "Projeto aberto"
+        }
+      ]
+    },
+    "menus": {
+      "view/title": [
+        {
+          "command": "fullView.open",
+          "when": "view == fullView.sidebar",
+          "group": "navigation@1"
+        },
+        {
+          "command": "fullView.configure",
+          "when": "view == fullView.sidebar",
+          "group": "navigation@2"
+        }
+      ]
+    }
+  },
+  "scripts": {
+    "build": "tsc --noEmit && node esbuild.mjs",
+    "test": "esbuild test/*.test.* --bundle --platform=node --outdir=dist-test --external:@electric-sql/pglite --alias:vscode=./test/vscode-stub.ts --log-level=warning && node --test \"dist-test/*.js\"",
+    "lint": "eslint ."
+  },
+  "dependencies": {
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "^0.6.4",
+    "@eslint/js": "^10.0.1",
+    "@types/node": "^22.20.8",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@types/vscode": "~1.104.0",
+    "esbuild": "^0.28.2",
+    "eslint": "^10.17.0",
+    "typescript": "~6.0",
+    "typescript-eslint": "^8.77.0"
+  }
+}

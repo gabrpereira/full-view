@@ -1,0 +1,6 @@
+**
+!package.json
+!dist/*.js
+!dist/*.css
+!README.md
+!media/icon.svg

@@ -1,0 +1,74 @@
+import assert from 'node:assert/strict';
+import { mock, test } from 'node:test';
+import type { ExtensionContext } from 'vscode';
+import { activate } from '../src/extension';
+import { commands, executed, fakeSecrets, listeners, panel, posted, sidebar, workspace } from './vscode-stub';
+
+const flush = async () => {
+  for (let i = 0; i < 5; i++) await new Promise(setImmediate);
+};
+
+const deploys = () => posted.filter(({ id }) => id === 'deploy').length;
+
+test('Deploy atualiza a cada 30 segundos, só com o painel visível', async () => {
+  mock.timers.enable({ apis: ['setTimeout'] });
+  workspace.workspaceFolders = [];
+  const { secrets } = fakeSecrets();
+  activate({ secrets, extensionUri: 'ext', subscriptions: [] } as unknown as ExtensionContext);
+  await commands.executeCommand('fullView.open');
+  const pass = async (ms: number) => {
+    mock.timers.tick(ms);
+    await flush();
+    return deploys();
+  };
+
+  listeners.message({ type: 'ready' });
+  await flush();
+  assert.equal(deploys(), 1);
+  assert.equal(await pass(29_999), 1);
+  assert.equal(await pass(1), 2);
+  assert.equal(await pass(30_000), 3);
+
+  panel.visible = false;
+  listeners.viewState();
+  assert.equal(await pass(120_000), 3);
+
+  panel.visible = true;
+  listeners.message({ type: 'ready' });
+  await flush();
+  assert.equal(deploys(), 4);
+  assert.equal(await pass(30_000), 5);
+
+  listeners.message({ type: 'configure' });
+  assert.equal(executed.at(-1), 'fullView.configure');
+
+  listeners.dispose();
+  assert.equal(await pass(120_000), 5);
+
+  // A barra lateral funciona sozinha, sem a aba aberta.
+  const events = {} as { message(message: unknown): void; visibility(): void };
+  const received: { id?: string }[] = [];
+  const view = {
+    visible: true,
+    onDidDispose: () => {},
+    onDidChangeVisibility: (listener: () => void) => void (events.visibility = listener),
+    webview: {
+      ...panel.webview,
+      onDidReceiveMessage: (listener: typeof events.message) => void (events.message = listener),
+      postMessage: async (message: { id?: string }) => void received.push(message),
+    },
+  };
+  const inSidebar = async (ms: number) => {
+    await pass(ms);
+    return received.filter(({ id }) => id === 'deploy').length;
+  };
+  sidebar.provider.resolveWebviewView(view);
+  events.message({ type: 'ready' });
+  await flush();
+  assert.equal(await inSidebar(30_000), 2);
+  view.visible = false;
+  events.visibility();
+  assert.equal(await inSidebar(120_000), 2);
+  assert.equal(deploys(), 5, 'a aba fechada não recebe mais nada');
+  mock.timers.reset();
+});
