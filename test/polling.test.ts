@@ -50,7 +50,8 @@ test('Deploy atualiza a cada 10 segundos e migrations a cada 30, só com o paine
   listeners.dispose();
   assert.equal(await pass(120_000), 6);
 
-  // A barra lateral funciona sozinha, sem a aba aberta.
+  // O ícone abre a tela inteira. Se a barra continuar visível, ela funciona sozinha, sem a aba.
+  const closed = listeners.dispose;
   const events = {} as { message(message: unknown): void; visibility(): void };
   const received: { id?: string }[] = [];
   const view = {
@@ -68,12 +69,21 @@ test('Deploy atualiza a cada 10 segundos e migrations a cada 30, só com o paine
     return received.filter(({ id }) => id === 'deploy').length;
   };
   sidebar.provider.resolveWebviewView(view);
+  await flush();
+  assert.equal(executed.at(-1), 'workbench.view.explorer');
+  assert.ok(listeners.dispose !== closed, 'o ícone abre a tela inteira');
+  listeners.dispose();
   events.message({ type: 'ready' });
   await flush();
   assert.equal(await inSidebar(10_000), 2);
   view.visible = false;
   events.visibility();
   assert.equal(await inSidebar(120_000), 2);
+  view.visible = true;
+  events.visibility();
+  await flush();
+  assert.ok(executed.filter((id) => id === 'workbench.view.explorer').length === 2, 'cada clique abre de novo');
+  listeners.dispose();
   assert.equal(deploys(), 6, 'a aba fechada não recebe mais nada');
   mock.timers.reset();
 });

@@ -91,7 +91,7 @@ tr:last-child td { border-bottom: 0; }
 th { font-weight: 600; } th small { display: block; font-weight: 400; color: var(--texto2); }
 
 /* Detalhe */
-dialog { margin: 0 0 0 auto; width: min(460px, 100vw); max-width: none; height: 100dvh; max-height: none; border: 0; border-left: 1px solid var(--linha); background: var(--fundo); color: var(--texto); padding: 20px; overflow-y: auto; }
+dialog { margin: 0 0 0 auto; width: max(70vw, min(560px, 100vw)); max-width: none; height: 100dvh; max-height: none; border: 0; border-left: 1px solid var(--linha); background: var(--fundo); color: var(--texto); padding: 20px; overflow-y: auto; }
 dialog::backdrop { background: rgb(0 0 0 / .5); }
 dialog .cab { display: flex; justify-content: space-between; gap: 12px; align-items: flex-start; margin-bottom: 16px; }
 dialog h2 { font-size: 18px; font-weight: 600; line-height: 1.35; }

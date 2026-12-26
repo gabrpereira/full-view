@@ -31,7 +31,7 @@ Depois, feche e abra o VSCode.
 
 ## Como usar
 
-Clique no ícone do Full View na barra lateral. Ele mostra o projeto aberto naquela janela. O botão de tela inteira, no topo, abre o mesmo quadro em uma aba, com as fases lado a lado.
+Clique no ícone do Full View na barra lateral. Ele abre em uma aba o quadro do projeto daquela janela, com as fases lado a lado, e a barra lateral volta ao Explorador.
 
 O que cada projeto precisa:
 

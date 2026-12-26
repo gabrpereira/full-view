@@ -227,11 +227,19 @@ export function createPanel({ extensionUri, secrets, subscriptions }: vscode.Ext
     show(panel);
   }
 
+  /** O VSCode não deixa definir a largura da barra lateral, então o ícone leva à tela inteira. */
+  async function openFromSidebar() {
+    // Volta ao Explorador: com o Full View ainda na barra, clicar de novo no ícone só a fecharia.
+    await vscode.commands.executeCommand('workbench.view.explorer');
+    open();
+  }
+
   subscriptions.push(
     vscode.window.registerWebviewViewProvider('fullView.sidebar', {
       resolveWebviewView(view) {
-        view.onDidChangeVisibility(stopIfHidden);
+        view.onDidChangeVisibility(() => (view.visible ? void openFromSidebar() : stopIfHidden()));
         show(view);
+        if (view.visible) void openFromSidebar();
       },
     }),
   );
