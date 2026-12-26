@@ -65,7 +65,13 @@ export function createBranchReader() {
       commits = isMerge(last) ? await range(base, tip) : [last];
       date = (merge ?? last).commitDate;
     }
-    const changes = base ? await repository.diffBetween(base, tip) : [];
+    const changes = base
+      ? await repository.diffBetween(base, tip).catch(async (reason) => {
+          if (await repository.getMergeBase(base, tip)) throw reason;
+          // Sem histórico em comum não há o que comparar: o cartão aparece sem arquivos e as outras branches seguem.
+          return [];
+        })
+      : [];
     const inAhead = new Set(ahead.map(({ hash }) => hash));
     return {
       name,

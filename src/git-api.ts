@@ -71,6 +71,7 @@ export interface Repository {
   log(options: { readonly range: string; readonly reverse?: boolean }): Promise<Commit[]>;
   /** Compara `ref2` com o ponto em que ela saiu de `ref1`. */
   diffBetween(ref1: string, ref2: string): Promise<Change[]>;
+  getMergeBase(ref1: string, ref2: string): Promise<string | undefined>;
 }
 
 export interface API {

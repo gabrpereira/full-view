@@ -47,6 +47,13 @@ const repository = () =>
     getCommit: async (ref: string) => parse(git('show', '-s', FORMAT, '-z', ref, '--'))[0],
     log: async ({ range, reverse }: { range: string; reverse?: boolean }) =>
       parse(git('log', FORMAT, '-z', ...(reverse ? ['--reverse', '--ancestry-path'] : []), range)),
+    getMergeBase: async (a: string, b: string) => {
+      try {
+        return git('merge-base', a, b).trim();
+      } catch {
+        return undefined;
+      }
+    },
     diffBetween: async (a: string, b: string) => {
       const parts = git('diff', '--name-status', '-z', '--diff-filter=ADMR', '--no-renames', `${a}...${b}`).split('\0').filter(Boolean);
       const changes: Change[] = [];
@@ -153,4 +160,20 @@ test('commit direto na main sem push vira um cartão; sem main, nada é comparad
   const repo = repository();
   repo.getRefs = async () => [{ name: 'dev', commit: 'a'.repeat(40) }];
   assert.deepEqual(await read(repo, root, false), { branches: [], branchNames: ['dev'], older: 0 });
+});
+
+test('main do remoto sem histórico em comum não derruba a leitura; outra falha no diff continua sendo erro', async () => {
+  git('switch', '--orphan', 'publico');
+  commit('feat: versão pública', 'p.txt');
+  git('update-ref', 'refs/remotes/origin/main', 'publico');
+  git('switch', 'main');
+  const { branches } = await createBranchReader()(repository(), root, false);
+  const main = branches.find(({ name }) => name === 'main');
+  assert.ok(main && !main.merged && main.toPush > 0);
+  assert.deepEqual(main.files, []);
+
+  git('update-ref', 'refs/remotes/origin/main', 'main~1');
+  const repo = repository();
+  repo.diffBetween = () => Promise.reject(new Error('falhou'));
+  await assert.rejects(createBranchReader()(repo, root, false), /falhou/);
 });
