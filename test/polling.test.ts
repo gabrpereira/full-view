@@ -9,8 +9,9 @@ const flush = async () => {
 };
 
 const deploys = () => posted.filter(({ id }) => id === 'deploy').length;
+const migrations = () => posted.filter(({ id }) => id === 'migrations').length;
 
-test('Deploy atualiza a cada 30 segundos, só com o painel visível', async () => {
+test('Deploy atualiza a cada 10 segundos e migrations a cada 30, só com o painel visível', async () => {
   mock.timers.enable({ apis: ['setTimeout'] });
   workspace.workspaceFolders = [];
   const { secrets } = fakeSecrets();
@@ -25,25 +26,29 @@ test('Deploy atualiza a cada 30 segundos, só com o painel visível', async () =
   listeners.message({ type: 'ready' });
   await flush();
   assert.equal(deploys(), 1);
-  assert.equal(await pass(29_999), 1);
+  assert.equal(await pass(9_999), 1);
   assert.equal(await pass(1), 2);
-  assert.equal(await pass(30_000), 3);
+  assert.equal(await pass(10_000), 3);
+  assert.equal(migrations(), 1);
+  await pass(10_000);
+  assert.equal(migrations(), 2);
 
   panel.visible = false;
   listeners.viewState();
-  assert.equal(await pass(120_000), 3);
+  assert.equal(await pass(120_000), 4);
+  assert.equal(migrations(), 2);
 
   panel.visible = true;
   listeners.message({ type: 'ready' });
   await flush();
-  assert.equal(deploys(), 4);
-  assert.equal(await pass(30_000), 5);
+  assert.equal(deploys(), 5);
+  assert.equal(await pass(10_000), 6);
 
   listeners.message({ type: 'configure' });
   assert.equal(executed.at(-1), 'fullView.configure');
 
   listeners.dispose();
-  assert.equal(await pass(120_000), 5);
+  assert.equal(await pass(120_000), 6);
 
   // A barra lateral funciona sozinha, sem a aba aberta.
   const events = {} as { message(message: unknown): void; visibility(): void };
@@ -65,10 +70,10 @@ test('Deploy atualiza a cada 30 segundos, só com o painel visível', async () =
   sidebar.provider.resolveWebviewView(view);
   events.message({ type: 'ready' });
   await flush();
-  assert.equal(await inSidebar(30_000), 2);
+  assert.equal(await inSidebar(10_000), 2);
   view.visible = false;
   events.visibility();
   assert.equal(await inSidebar(120_000), 2);
-  assert.equal(deploys(), 5, 'a aba fechada não recebe mais nada');
+  assert.equal(deploys(), 6, 'a aba fechada não recebe mais nada');
   mock.timers.reset();
 });

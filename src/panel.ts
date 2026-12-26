@@ -10,7 +10,8 @@ import { loadMigrations, localMigrations, migrationPath } from './migrations';
 import { loadProject, unavailable } from './supabase';
 import { loadTable, loadTables } from './tables';
 
-const DEPLOY_INTERVAL = 30_000;
+const DEPLOY_INTERVAL = 10_000;
+const MIGRATIONS_INTERVAL = 30_000;
 
 // shortcut: só a primeira pasta do workspace, rever se for preciso suportar várias pastas.
 const getFolder = () => vscode.workspace.workspaceFolders?.[0]?.uri.fsPath;
@@ -22,6 +23,7 @@ export function createPanel({ extensionUri, secrets, subscriptions }: vscode.Ext
   let deployTimer: NodeJS.Timeout | undefined;
   let deployBranch: string | undefined;
   let supabaseTimer: NodeJS.Timeout | undefined;
+  let migrationsTimer: NodeJS.Timeout | undefined;
   let folderTimer: NodeJS.Timeout | undefined;
   /** Tabelas que o banco listou: as únicas que podem ser abertas. */
   let tables: Table[] = [];
@@ -55,12 +57,17 @@ export function createPanel({ extensionUri, secrets, subscriptions }: vscode.Ext
     if (isVisible()) deployTimer = setTimeout(refreshDeploy, DEPLOY_INTERVAL);
   }
 
-  const refreshMigrations = () =>
-    load('migrations', async () => {
+  async function refreshMigrations() {
+    clearTimeout(migrationsTimer);
+    const state = await load('migrations', async () => {
       const folder = getFolder();
       if (!folder) return { status: 'unconfigured', message: 'Abra uma pasta para ver as migrations.' };
       return unavailable(await project) ?? withSupabase(secrets, getRef(), (target) => loadMigrations(target, folder));
     });
+    clearTimeout(migrationsTimer);
+    if (isVisible()) migrationsTimer = setTimeout(refreshMigrations, MIGRATIONS_INTERVAL);
+    return state;
+  }
 
   const refreshTables = () =>
     load('tables', async () => {
@@ -91,6 +98,7 @@ export function createPanel({ extensionUri, secrets, subscriptions }: vscode.Ext
   function stopTimers() {
     clearTimeout(deployTimer);
     clearTimeout(supabaseTimer);
+    clearTimeout(migrationsTimer);
   }
 
   function refreshAll() {
