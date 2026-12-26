@@ -69,11 +69,14 @@ export function groupChanges(
 
   function likelyBranch(path: string, area: string | undefined) {
     const touched = open.filter(({ files }) => files.includes(path)).map(({ name }) => name);
-    if (current && touched.includes(current)) return current;
+    // Estar na branch da área vale mais que outra branch ter mexido nela.
+    if (current && current !== main && (touched.includes(current) || (area && matchesName(current, area)))) return current;
+    const named = area ? names.filter((name) => matchesName(name, area)) : [];
     return (
-      (area && only(names.filter((name) => matchesName(name, area)))) ||
+      only(named) ||
       only(touched) ||
-      (area && only(open.filter(({ name }) => areas.get(name)!.has(area)).map(({ name }) => name))) ||
+      // Com empate no nome, ter mexido na área é pista fraca demais para desempatar.
+      (area && !named.length && only(open.filter(({ name }) => areas.get(name)!.has(area)).map(({ name }) => name))) ||
       undefined
     );
   }

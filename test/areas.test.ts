@@ -47,6 +47,14 @@ test('agrupa sem commit pela área e pela branch provável; na dúvida, Comparti
   assert.deepEqual(group([botao], { branches: [branch('velha', { files: [botao.path], merged: true })] }), [[undefined, undefined, 1]]);
   // Pela área que a branch já alterou.
   assert.deepEqual(group([metas], { branches: [branch('metas-2026', { files: ['src/pages/financas/Outro.tsx'] })] }), [['Finanças', 'metas-2026', 1]]);
+  // feat/ e fix/ da mesma área: vale a aberta; fora delas, não escolhe nem aponta outra que só mexeu na área.
+  const empate = {
+    branchNames: ['main', 'feat/assistente', 'fix/assistente', 'temp/exclusao'],
+    branches: [branch('temp/exclusao', { files: ['src/components/WhatsAppAssistantCard.tsx'] })],
+  };
+  const pagina = file('src/pages/AssistantPage.tsx');
+  assert.deepEqual(group([pagina], { ...empate, branch: 'feat/assistente' }), [['Assistente', 'feat/assistente', 1]]);
+  assert.deepEqual(group([pagina], { ...empate, branch: 'main' }), [['Assistente', undefined, 1]]);
   // Com duas áreas, não dá para saber de quem é a migration.
   assert.deepEqual(group([metas, file('src/pages/saude/Treino.tsx'), sql], {}), [
     ['Finanças', undefined, 1], ['Saúde', undefined, 1], [undefined, undefined, 1],
